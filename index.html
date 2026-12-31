@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tự đánh giá kết quả rèn luyện – AOF</title>
+<style>
+:root{--ink:#1c2430;--mut:#5b6677;--line:#d9dfe8;--bg:#f4f6fa;--acc:#1f4e8c;--ok:#1b7f4b;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--acc);color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:18px}
+header p{margin:2px 0 0;font-size:13px;opacity:.85}
+main{max-width:980px;margin:0 auto;padding:18px 14px 90px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.login{max-width:420px;margin:40px auto}
+label{display:block;font-weight:600;margin-bottom:4px}
+input[type=text],input[type=number],input[type=url]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font:inherit}
+button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.grp h2{margin:0 0 8px;font-size:16px;display:flex;justify-content:space-between;gap:8px}
+.grp h2 span{color:var(--mut);font-weight:400;font-size:13px;white-space:nowrap}
+.it{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:1fr 90px;gap:8px 12px}
+.it .t{font-weight:600}
+.it .h{color:var(--mut);font-size:12.5px}
+.it .ev{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.it.off{display:none}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.tot{font-size:16px}.tot b{font-size:20px;color:var(--acc)}
+.msg{padding:9px 12px;border-radius:6px;margin:8px 0;font-size:14px}
+.msg.err{background:#fdecea;color:var(--bad)}.msg.ok{background:#e6f4ec;color:var(--ok)}.msg.info{background:#eaf1fb;color:var(--acc)}
+.hide{display:none}
+@media(max-width:640px){.it{grid-template-columns:1fr}.it .ev{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>Tự đánh giá kết quả rèn luyện</h1><p>Học viện Tài chính – Khoa Toán kinh tế</p></header>
+<main>
+  <section id="login" class="card login">
+    <label for="mssv">Mã sinh viên</label>
+    <input id="mssv" type="text" inputmode="numeric" autocomplete="off" placeholder="Nhập mã sinh viên">
+    <p style="margin:10px 0 0"><button id="go">Vào trang chấm</button></p>
+    <div id="lmsg"></div>
+  </section>
+
+  <section id="form" class="hide">
+    <div class="card">
+      <div><b id="sname"></b> — lớp <span id="scls"></span> — MSSV <span id="sid"></span>
+        <button id="out" style="float:right;background:#6b7686;padding:5px 10px">Thoát</button></div>
+      <div id="dl" class="msg info" style="margin-top:10px"></div>
+      <div class="msg info">Mỗi tiêu chí: nhập điểm tự chấm (0 đến mức tối đa, bước 0,5), ghi căn cứ ngắn gọn và/hoặc dán link minh chứng trên Google Drive. Để Drive cho phép xem: Chia sẻ → thêm email của cố vấn, hoặc chọn “Bất kỳ ai có đường liên kết”. Điểm lớn hơn 0 cần có ghi chú hoặc link.</div>
+      <label style="font-weight:400"><input type="checkbox" id="officer"> Tôi đang là cán bộ lớp / Đảng / Đoàn / Hội (áp dụng mục 5.1–5.2 thay cho 5.3–5.4)</label>
+    </div>
+    <div id="groups"></div>
+  </section>
+</main>
+<div id="bar" class="bar hide">
+  <div class="tot">Tổng tự chấm: <b id="total">0</b>/100 · Xếp loại: <b id="rank" style="font-size:16px"></b>
+    <div class="h" style="font-size:12px;color:var(--mut)">Điểm do cố vấn duyệt và Hội đồng chốt mới là điểm chính thức.</div></div>
+  <div><span id="smsg"></span> <button id="save">Lưu và nộp phiếu</button></div>
+</div>
+
+<script>
+// Dán link Web app của Google Apps Script vào đây sau khi Deploy.
+const API = "https://script.google.com/macros/s/AKfycbyM336e0f0yTd79SsPjhIjO0CnmxZjovllm9NC6dqOy5fo790QxXBjd5-OUZ7qCz5Pe/exec";
+const RUBRIC = [{"title": "Chấp hành pháp luật, nội quy và quy chế", "max": 25, "items": [["1.1", "Chấp hành quy định của pháp luật đối với công dân", 10, "Trừ 2 điểm mỗi lần vi phạm."], ["1.2", "Chấp hành quy chế của Bộ GD&ĐT, Bộ Tài chính và các bộ, ngành liên quan", 5, "Trừ 2 điểm mỗi lần vi phạm."], ["1.3", "Chấp hành nội quy, quy chế của Học viện", 10, "Trừ 1 điểm/lỗi; trừ 3 điểm/lần bị nhắc nhở hoặc phê bình. Kỷ luật có giới hạn xếp loại."]]}, {"title": "Trách nhiệm, tinh thần và thái độ học tập", "max": 20, "items": [["2.1", "Đi học đầy đủ, đúng giờ; chuẩn bị bài và tham gia xây dựng bài", 6, "Trừ 1 điểm/lần nghỉ học, đi muộn, không chuẩn bị bài hoặc mất trật tự."], ["2.2", "Hội thảo khoa học và sản phẩm nghiên cứu khoa học", 5, "Hội thảo: 1 điểm/buổi; tác giả chính/nhóm trưởng: 2 điểm/sản phẩm; thành viên: 1 điểm/sản phẩm."], ["2.3", "Tham gia các cuộc thi học thuật trong Học viện", 2, "2 huy hiệu: 1 điểm; 1 giấy chứng nhận: 2 điểm."], ["2.4", "Thành viên đội tuyển Học viện dự thi cấp tỉnh trở lên", 1, "Tối đa 1 điểm."], ["2.5", "Tinh thần vượt khó, phấn đấu vươn lên trong học tập", 1, "Xếp loại học tập bằng hoặc cao hơn kỳ trước, tối thiểu mức Khá; đồng cảm với khó khăn chung."], ["2.6", "Kết quả học tập của học kỳ (điểm thi lần đầu)", 5, "TBCHK <1,0: 0; 1,0–1,99: 1; 2,0–2,49: 2; 2,5–3,19: 3; 3,2–3,59: 4; 3,6–4,0: 5."]]}, {"title": "Hoạt động chính trị, xã hội, văn hóa và thể thao", "max": 20, "items": [["3.1", "Tham gia tuần sinh hoạt công dân sinh viên", 4, "Trừ 3 điểm/buổi vắng không lý do; trừ 1 điểm/buổi đi muộn hoặc thiếu nghiêm túc."], ["3.2", "Hoạt động chính trị, xã hội, văn hóa, văn nghệ, thể thao", 4, "2 huy hiệu: 1 điểm; 1 giấy chứng nhận: 2 điểm."], ["3.3", "Đoàn viên ưu tú, học lớp cảm tình Đảng hoặc kết nạp Đảng", 1, "Tối đa 1 điểm."], ["3.4", "Thành viên Liên chi đoàn, câu lạc bộ, ban, đội", 1, "Tối đa 1 điểm."], ["3.5", "Hoạt động công ích, tình nguyện và công tác xã hội", 4, "2 huy hiệu: 1 điểm; 1 ngày tình nguyện có chứng nhận: 1 điểm; hiến máu/hiến tóc: 2 điểm/lần."], ["3.6", "Được biểu dương, khen thưởng khi tham gia hoạt động", 1, "Tối đa 1 điểm."], ["3.7", "Được khen thưởng về tuyên truyền, phòng chống tội phạm và tệ nạn xã hội", 2, "Tối đa 2 điểm."], ["3.8", "Bài tuyên truyền phòng chống tội phạm, tệ nạn xã hội", 3, "1 điểm/bài truyền thông đúng pháp luật, do cá nhân sinh viên đăng tải."]]}, {"title": "Trách nhiệm công dân trong quan hệ cộng đồng", "max": 15, "items": [["4.1", "Tuyên truyền chủ trương của Đảng, chính sách, pháp luật của Nhà nước", 4, "1 điểm/hoạt động hoặc bài đăng do sinh viên đăng tải."], ["4.2", "Lan tỏa thông tin tích cực và hình ảnh Học viện", 5, "1 điểm/nội dung: tư vấn tuyển sinh, câu chuyện đẹp, bài học tích cực, gương tiêu biểu."], ["4.3", "Quan hệ đúng mực trong lớp, Học viện và nơi cư trú", 3, "Trừ 1 điểm/lần vi phạm về quan hệ cộng đồng theo mẫu phiếu."], ["4.4", "Ủng hộ từ thiện, cứu người, giúp đỡ người khó khăn", 1, "Tối đa 1 điểm."], ["4.5", "Bằng khen, giấy khen về tình nguyện, hoạt động xã hội", 2, "Tối đa 2 điểm."]]}, {"title": "Công tác tập thể và thành tích được khen thưởng", "max": 20, "items": [["5.1", "Hoàn thành nhiệm vụ cán bộ lớp, Đảng, Đoàn, Hội", 12, "Dành cho cán bộ. Trừ 1 điểm/lượt vi phạm pháp luật hoặc quy định Học viện.", "officer"], ["5.2", "Danh hiệu tập thể của đơn vị do sinh viên làm cán bộ", 3, "Xuất sắc: 3 điểm; Tiên tiến: 2 điểm.", "officer"], ["5.3", "Hỗ trợ hoạt động chung của lớp, khoa và Học viện", 10, "Dành cho sinh viên không giữ chức vụ. Trừ 2 điểm/lần không tham gia khi được triệu tập chính thức.", "member"], ["5.4", "Hỗ trợ quản lý lớp, đoàn, hội đạt danh hiệu tập thể", 3, "Xuất sắc: 3 điểm; Tiên tiến: 2 điểm. Không áp dụng đồng thời mục cán bộ.", "member"], ["5.5", "Giải nghiên cứu khoa học từ giải Ba cấp Khoa/Học viện/Bộ", 4, "Chỉ tính cấp cao nhất: Khoa 2 điểm; Học viện 3 điểm; Bộ 4 điểm.", "award"], ["5.6", "Giải Khuyến khích nghiên cứu khoa học cấp Khoa", 1, "Thành tích không trùng với mục đã kê khai.", "award"], ["5.7", "Giải do bộ/ngành hoặc tương đương tổ chức", 5, "Tối đa 5 điểm.", "award"], ["5.8", "Khen thưởng cấp Trung ương", 4, "Tối đa 4 điểm.", "award"], ["5.9", "Khen thưởng cấp tỉnh", 3, "Tối đa 3 điểm.", "award"], ["5.10", "Khen thưởng cấp Học viện", 2, "Tối đa 2 điểm.", "award"], ["5.11", "Thành tích đặc biệt khác", 1, "Tối đa 1 điểm.", "award"], ["5.12", "Điểm thưởng cho thành tích cao, không trùng khen thưởng đã tính", 5, "1 khen thưởng đủ điều kiện: 5 điểm; kiểm tra theo Điều 23 và mẫu phiếu.", "bonus"]]}];
+
+const $ = id => document.getElementById(id);
+let me = null;
+
+function rel(it, off){const c=it.length>4?it[4]:'';return !((c==='officer'&&!off)||(c==='member'&&off));}
+function calc(ans, off){
+  const groups = RUBRIC.map(g=>{let b=0,a=0,x=0;
+    g.items.forEach(it=>{if(!rel(it,off))return;const s=Number((ans[it[0]]||{}).score)||0;const c=it.length>4?it[4]:'';
+      if(c==='award')a+=s;else if(c==='bonus')x+=s;else b+=s;});
+    return Math.min(g.max,b+Math.min(5,a)+x);});
+  return {groups, total:Math.min(100,groups.reduce((p,q)=>p+q,0))};
+}
+function rank(s){return s>=90?'Xuất sắc':s>=80?'Tốt':s>=70?'Khá':s>=50?'Trung bình':'Yếu';}
+function msg(el,cls,text){el.innerHTML='';if(!text)return;const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;el.appendChild(d);}
+
+async function call(body){
+  if(API.startsWith('__'))throw new Error('Trang chưa được gắn địa chỉ máy chủ (API).');
+  const r = await fetch(API,{method:'POST',body:JSON.stringify(body)});
+  return r.json();
+}
+
+function build(){
+  const box=$('groups');box.innerHTML='';
+  RUBRIC.forEach((g,gi)=>{
+    const c=document.createElement('div');c.className='card grp';
+    const h=document.createElement('h2');h.textContent=(gi+1)+'. '+g.title;
+    const sp=document.createElement('span');sp.id='gs'+gi;sp.textContent='0/'+g.max;h.appendChild(sp);c.appendChild(h);
+    g.items.forEach(it=>{
+      const d=document.createElement('div');d.className='it';d.dataset.id=it[0];
+      const left=document.createElement('div');
+      const t=document.createElement('div');t.className='t';t.textContent=it[0]+'. '+it[1]+' (tối đa '+it[2]+')';
+      const hh=document.createElement('div');hh.className='h';hh.textContent=it[3];
+      left.append(t,hh);
+      const n=document.createElement('input');n.type='number';n.min=0;n.max=it[2];n.step=0.5;n.value=0;n.id='s'+it[0];n.setAttribute('aria-label','Điểm '+it[0]);
+      const ev=document.createElement('div');ev.className='ev';
+      const nt=document.createElement('input');nt.type='text';nt.id='n'+it[0];nt.placeholder='Căn cứ / ghi chú';nt.maxLength=600;
+      const lk=document.createElement('input');lk.type='url';lk.id='l'+it[0];lk.placeholder='Link Google Drive minh chứng';lk.maxLength=500;
+      ev.append(nt,lk);d.append(left,n,ev);c.appendChild(d);
+      [n,nt,lk].forEach(e=>e.addEventListener('input',refresh));
+    });
+    box.appendChild(c);
+  });
+}
+
+function collect(){
+  const ans={};
+  RUBRIC.forEach(g=>g.items.forEach(it=>{
+    ans[it[0]]={score:Number($('s'+it[0]).value)||0,link:$('l'+it[0]).value.trim(),note:$('n'+it[0]).value.trim()};
+  }));
+  return ans;
+}
+function refresh(){
+  const off=$('officer').checked;
+  document.querySelectorAll('.it').forEach(d=>{
+    const it=RUBRIC.flatMap(g=>g.items).find(x=>x[0]===d.dataset.id);
+    d.classList.toggle('off',!rel(it,off));
+  });
+  const r=calc(collect(),off);
+  $('total').textContent=r.total;$('rank').textContent=rank(r.total);
+  r.groups.forEach((v,i)=>$('gs'+i).textContent=v+'/'+RUBRIC[i].max);
+}
+function fill(saved){
+  $('officer').checked=!!(saved&&saved.officer);
+  if(saved&&saved.answers)RUBRIC.forEach(g=>g.items.forEach(it=>{
+    const a=saved.answers[it[0]];if(!a)return;
+    $('s'+it[0]).value=a.score||0;$('l'+it[0]).value=a.link||'';$('n'+it[0]).value=a.note||'';
+  }));
+  refresh();
+}
+function validate(){
+  const off=$('officer').checked;
+  for(const g of RUBRIC)for(const it of g.items){
+    const s=Number($('s'+it[0]).value);
+    if(!isFinite(s)||s<0||s>it[2])return 'Mục '+it[0]+': điểm phải từ 0 đến '+it[2]+'.';
+    if(rel(it,off)&&s>0&&!$('l'+it[0]).value.trim()&&!$('n'+it[0]).value.trim())return 'Mục '+it[0]+': điểm lớn hơn 0 cần ghi chú hoặc link minh chứng.';
+  }
+  return '';
+}
+
+$('go').onclick=async()=>{
+  const id=$('mssv').value.replace(/\s+/g,'');
+  if(!id){msg($('lmsg'),'err','Nhập mã sinh viên.');return;}
+  $('go').disabled=true;msg($('lmsg'),'info','Đang kiểm tra…');
+  try{
+    const r=await call({action:'login',mssv:id});
+    if(!r.ok){msg($('lmsg'),'err',r.error);return;}
+    me=r;build();
+    $('sname').textContent=r.name;$('scls').textContent=r.cls;$('sid').textContent=r.mssv;
+    $('dl').textContent=(r.deadline?'Hạn nộp: hết ngày '+r.deadline.split('-').reverse().join('/')+'. ':'')+
+      (r.time?'Đã nộp lúc '+r.time+'. Có thể sửa và nộp lại trước hạn.':'Chưa nộp.')+(r.locked?' ĐÃ HẾT HẠN, không thể sửa.':'');
+    fill(r.saved);
+    $('save').disabled=!!r.locked;
+    $('login').classList.add('hide');$('form').classList.remove('hide');$('bar').classList.remove('hide');
+  }catch(e){msg($('lmsg'),'err','Không kết nối được máy chủ. Thử lại sau. '+e.message);}
+  finally{$('go').disabled=false;}
+};
+$('mssv').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click();});
+$('officer').onchange=refresh;
+$('out').onclick=()=>{me=null;$('form').classList.add('hide');$('bar').classList.add('hide');$('login').classList.remove('hide');$('mssv').value='';msg($('lmsg'),'','');};
+$('save').onclick=async()=>{
+  const bad=validate();if(bad){msg($('smsg'),'err',bad);return;}
+  $('save').disabled=true;msg($('smsg'),'info','Đang lưu…');
+  try{
+    const r=await call({action:'save',mssv:me.mssv,officer:$('officer').checked,answers:collect()});
+    if(!r.ok){msg($('smsg'),'err',r.error);}
+    else{msg($('smsg'),'ok','Đã nộp lúc '+r.time+' (tổng '+r.total+').');$('dl').textContent='Đã nộp lúc '+r.time+'. Có thể sửa và nộp lại trước hạn.';}
+  }catch(e){msg($('smsg'),'err','Chưa lưu được: '+e.message);}
+  finally{$('save').disabled=!!(me&&me.locked);}
+};
+</script>
+</body>
+</html>
