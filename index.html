@@ -3,62 +3,124 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tự đánh giá kết quả rèn luyện – AOF</title>
+<title>Tự đánh giá kết quả rèn luyện – Học viện Tài chính - Ngành Toán kinh tế</title>
 <style>
-:root{--ink:#1c2430;--mut:#5b6677;--line:#d9dfe8;--bg:#f4f6fa;--acc:#1f4e8c;--ok:#1b7f4b;--bad:#b3261e}
+:root{--ink:#16203a;--mut:#667189;--line:#e1e6f0;--bg:#f2f5fa;--acc:#1b3f7a;--acc2:#2f6bd0;--gold:#c8962e;--ok:#17734a;--bad:#b3261e;--card:#fff}
 *{box-sizing:border-box}
-body{margin:0;font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
-header{background:var(--acc);color:#fff;padding:14px 20px}
-header h1{margin:0;font-size:18px}
-header p{margin:2px 0 0;font-size:13px;opacity:.85}
-main{max-width:980px;margin:0 auto;padding:18px 14px 90px}
-.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
-.login{max-width:420px;margin:40px auto}
-label{display:block;font-weight:600;margin-bottom:4px}
-input[type=text],input[type=number],input[type=url]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font:inherit}
-button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer}
+html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.55 "Segoe UI",Roboto,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(120deg,#0e2556 0%,#1b3f7a 55%,#2f6bd0 100%);color:#fff;padding:26px 20px 56px;position:relative}
+header .in{max-width:980px;margin:0 auto}
+header .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#f0cf86;font-weight:600}
+header h1{margin:4px 0 6px;font-size:26px;line-height:1.25;font-weight:700}
+header p{margin:0;font-size:14px;color:#d6e2f7}
+header p b{color:#fff;font-weight:600}
+main{max-width:980px;margin:-34px auto 0;padding:0 14px 120px;position:relative}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(20,35,70,.05),0 8px 24px -12px rgba(20,35,70,.18)}
+.login{max-width:440px;margin:26px auto 0;padding:26px}
+.login h2{margin:0 0 4px;font-size:19px}
+.login p.s{margin:0 0 16px;color:var(--mut);font-size:14px}
+label{display:block;font-weight:600;margin-bottom:5px;font-size:14px}
+input[type=text],input[type=number],input[type=url]{width:100%;padding:10px 12px;border:1px solid #cfd7e6;border-radius:9px;font:inherit;background:#fcfdff;transition:border-color .15s,box-shadow .15s}
+input:focus{outline:0;border-color:var(--acc2);box-shadow:0 0 0 3px rgba(47,107,208,.16)}
+#mssv{font-size:18px;letter-spacing:.04em;padding:12px 14px}
+button{background:var(--acc);color:#fff;border:0;border-radius:9px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer;transition:background .15s,transform .05s}
+button:hover:not(:disabled){background:#14346a}
+button:active:not(:disabled){transform:translateY(1px)}
 button:disabled{opacity:.5;cursor:default}
-.grp h2{margin:0 0 8px;font-size:16px;display:flex;justify-content:space-between;gap:8px}
-.grp h2 span{color:var(--mut);font-weight:400;font-size:13px;white-space:nowrap}
-.it{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:1fr 90px;gap:8px 12px}
-.it .t{font-weight:600}
-.it .h{color:var(--mut);font-size:12.5px}
-.it .ev{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button.gh2{background:#eef2f9;color:var(--acc);padding:7px 14px;font-size:13px}
+button.gh2:hover:not(:disabled){background:#e0e8f5}
+#go{width:100%}
+.who{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
+.who .nm{font-size:17px;font-weight:700}
+.who .mt{color:var(--mut);font-size:13.5px}
+.who button{margin-left:auto}
+.note{background:#f5f8fe;border:1px solid #dbe5f7;border-radius:10px;padding:12px 14px;margin:14px 0 0;font-size:13.5px;color:#34456b}
+.note ul{margin:6px 0 0;padding-left:20px}
+.stat{margin:12px 0 0;padding:9px 12px;border-radius:9px;font-size:14px;background:#fff8e8;color:#7a5400;border:1px solid #f1deb0}
+.stat.done{background:#e8f6ef;color:var(--ok);border-color:#bfe3d0}
+.stat.lock{background:#fdecea;color:var(--bad);border-color:#f3c5c0}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-weight:400;font-size:14px;cursor:pointer}
+.chk input{margin-top:3px;width:17px;height:17px;flex:none}
+.gh{display:flex;align-items:center;gap:12px}
+.nb{width:32px;height:32px;border-radius:9px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.gt{font-weight:700;font-size:16px;flex:1;line-height:1.3}
+.gp{font-weight:700;color:var(--acc);background:#eaf0fb;border-radius:999px;padding:3px 12px;font-size:13.5px;white-space:nowrap}
+.prog{height:5px;border-radius:99px;background:#e9eef7;margin:12px 0 4px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc2),var(--gold));border-radius:99px;transition:width .25s}
+.it{border-top:1px solid var(--line);padding:14px 0 4px;display:grid;grid-template-columns:1fr auto;gap:10px 18px;align-items:start}
+.it:first-of-type{border-top:0}
+.it .t{font-weight:600;line-height:1.4}
+.it .t em{font-style:normal;color:var(--acc2);margin-right:4px}
+.it .h{color:var(--mut);font-size:12.8px;margin-top:3px}
+.sc{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:13px;white-space:nowrap}
+.sc input{width:78px;text-align:center;font-weight:700;font-size:16px;padding:8px}
+.it .ev{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.it .ev input{font-size:14px;padding:8px 11px}
 .it.off{display:none}
-.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.tot{font-size:16px}.tot b{font-size:20px;color:var(--acc)}
-.msg{padding:9px 12px;border-radius:6px;margin:8px 0;font-size:14px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px 18px;box-shadow:0 -6px 20px -10px rgba(20,35,70,.25)}
+.bar .row{max-width:980px;margin:0 auto;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.tot{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.tot .n{font-size:30px;font-weight:800;color:var(--acc);line-height:1}
+.tot .u{color:var(--mut);font-size:14px}
+.chip{font-weight:700;font-size:13.5px;background:#fff3d6;color:#8a5d00;border-radius:999px;padding:4px 12px}
+.tot .fn{flex-basis:100%;font-size:12px;color:var(--mut)}
+.act{display:flex;align-items:center;gap:12px}
+.msg{padding:8px 12px;border-radius:8px;font-size:13.5px}
 .msg.err{background:#fdecea;color:var(--bad)}.msg.ok{background:#e6f4ec;color:var(--ok)}.msg.info{background:#eaf1fb;color:var(--acc)}
 .hide{display:none}
-@media(max-width:640px){.it{grid-template-columns:1fr}.it .ev{grid-template-columns:1fr}}
+footer{text-align:center;color:var(--mut);font-size:12.5px;padding:0 14px 110px}
+@media(max-width:680px){
+ header{padding:20px 16px 50px}header h1{font-size:21px}
+ .card{padding:15px 14px}
+ .it{grid-template-columns:1fr}.it .ev{grid-template-columns:1fr}
+ .sc{justify-content:flex-start}
+ .tot .n{font-size:26px}.act{width:100%}.act button{flex:1}
+}
 </style>
 </head>
 <body>
-<header><h1>Tự đánh giá kết quả rèn luyện</h1><p>Học viện Tài chính – Khoa Toán kinh tế</p></header>
+<header><div class="in">
+  <div class="kicker">Tự đánh giá kết quả rèn luyện</div>
+  <h1>Phiếu tự chấm điểm rèn luyện</h1>
+  <p><b>Học viện Tài chính - Ngành Toán kinh tế</b> &nbsp;·&nbsp; GV Nguyễn Thế Phong</p>
+</div></header>
 <main>
   <section id="login" class="card login">
+    <h2>Đăng nhập bằng mã sinh viên</h2>
+    <p class="s">Nhập mã sinh viên của bạn để mở phiếu tự chấm.</p>
     <label for="mssv">Mã sinh viên</label>
-    <input id="mssv" type="text" inputmode="numeric" autocomplete="off" placeholder="Nhập mã sinh viên">
-    <p style="margin:10px 0 0"><button id="go">Vào trang chấm</button></p>
+    <input id="mssv" type="text" inputmode="numeric" autocomplete="off" placeholder="Ví dụ: 267310108000083">
+    <p style="margin:14px 0 0"><button id="go">Vào trang chấm</button></p>
     <div id="lmsg"></div>
   </section>
 
   <section id="form" class="hide">
     <div class="card">
-      <div><b id="sname"></b> — lớp <span id="scls"></span> — MSSV <span id="sid"></span>
-        <button id="out" style="float:right;background:#6b7686;padding:5px 10px">Thoát</button></div>
-      <div id="dl" class="msg info" style="margin-top:10px"></div>
-      <div class="msg info">Mỗi tiêu chí: nhập điểm tự chấm (0 đến mức tối đa, bước 0,5), ghi căn cứ ngắn gọn và/hoặc dán link minh chứng trên Google Drive. Để Drive cho phép xem: Chia sẻ → thêm email của cố vấn, hoặc chọn “Bất kỳ ai có đường liên kết”. Điểm lớn hơn 0 cần có ghi chú hoặc link.</div>
-      <label style="font-weight:400"><input type="checkbox" id="officer"> Tôi đang là cán bộ lớp / Đảng / Đoàn / Hội (áp dụng mục 5.1–5.2 thay cho 5.3–5.4)</label>
+      <div class="who">
+        <div class="av" id="av"></div>
+        <div><div class="nm" id="sname"></div><div class="mt">Lớp <span id="scls"></span> · MSSV <span id="sid"></span></div></div>
+        <button id="out" class="gh2">Thoát</button>
+      </div>
+      <div id="dl" class="stat"></div>
+      <div class="note"><b>Cách làm:</b>
+        <ul>
+          <li>Mỗi tiêu chí: nhập điểm tự chấm (từ 0 đến mức tối đa, bước 0,5).</li>
+          <li>Điểm lớn hơn 0 cần ghi căn cứ ngắn và/hoặc dán link minh chứng trên Google Drive.</li>
+          <li>Để cố vấn xem được minh chứng: mở Drive → Chia sẻ → chọn “Bất kỳ ai có đường liên kết”.</li>
+          <li>Có thể nộp lại nhiều lần trước hạn, lần nộp sau thay thế lần trước.</li>
+        </ul></div>
+      <label class="chk"><input type="checkbox" id="officer"><span>Tôi đang là cán bộ lớp / Đảng / Đoàn / Hội (áp dụng mục 5.1–5.2 thay cho 5.3–5.4)</span></label>
     </div>
     <div id="groups"></div>
   </section>
 </main>
-<div id="bar" class="bar hide">
-  <div class="tot">Tổng tự chấm: <b id="total">0</b>/100 · Xếp loại: <b id="rank" style="font-size:16px"></b>
-    <div class="h" style="font-size:12px;color:var(--mut)">Điểm do cố vấn duyệt và Hội đồng chốt mới là điểm chính thức.</div></div>
-  <div><span id="smsg"></span> <button id="save">Lưu và nộp phiếu</button></div>
-</div>
+<div id="bar" class="bar hide"><div class="row">
+  <div class="tot"><span class="n" id="total">0</span><span class="u">/ 100 điểm</span><span class="chip" id="rank"></span>
+    <span class="fn">Điểm do cố vấn duyệt và Hội đồng chốt mới là điểm chính thức.</span></div>
+  <div class="act"><span id="smsg"></span><button id="save">Lưu và nộp phiếu</button></div>
+</div></div>
 
 <script>
 // Dán link Web app của Google Apps Script vào đây sau khi Deploy.
@@ -88,20 +150,30 @@ async function call(body){
 function build(){
   const box=$('groups');box.innerHTML='';
   RUBRIC.forEach((g,gi)=>{
-    const c=document.createElement('div');c.className='card grp';
-    const h=document.createElement('h2');h.textContent=(gi+1)+'. '+g.title;
-    const sp=document.createElement('span');sp.id='gs'+gi;sp.textContent='0/'+g.max;h.appendChild(sp);c.appendChild(h);
+    const c=document.createElement('section');c.className='card grp';
+    const h=document.createElement('div');h.className='gh';
+    const nb=document.createElement('div');nb.className='nb';nb.textContent=gi+1;
+    const tt=document.createElement('div');tt.className='gt';tt.textContent=g.title;
+    const sp=document.createElement('div');sp.className='gp';sp.id='gs'+gi;sp.textContent='0/'+g.max;
+    h.append(nb,tt,sp);
+    const pr=document.createElement('div');pr.className='prog';const pi=document.createElement('i');pi.id='gb'+gi;pr.appendChild(pi);
+    c.append(h,pr);
     g.items.forEach(it=>{
       const d=document.createElement('div');d.className='it';d.dataset.id=it[0];
       const left=document.createElement('div');
-      const t=document.createElement('div');t.className='t';t.textContent=it[0]+'. '+it[1]+' (tối đa '+it[2]+')';
+      const t=document.createElement('div');t.className='t';
+      const em=document.createElement('em');em.textContent=it[0];
+      t.append(em,document.createTextNode(it[1]));
       const hh=document.createElement('div');hh.className='h';hh.textContent=it[3];
       left.append(t,hh);
+      const sc=document.createElement('div');sc.className='sc';
       const n=document.createElement('input');n.type='number';n.min=0;n.max=it[2];n.step=0.5;n.value=0;n.id='s'+it[0];n.setAttribute('aria-label','Điểm '+it[0]);
+      const mx=document.createElement('span');mx.textContent='/ '+it[2];
+      sc.append(n,mx);
       const ev=document.createElement('div');ev.className='ev';
-      const nt=document.createElement('input');nt.type='text';nt.id='n'+it[0];nt.placeholder='Căn cứ / ghi chú';nt.maxLength=600;
+      const nt=document.createElement('input');nt.type='text';nt.id='n'+it[0];nt.placeholder='Căn cứ / ghi chú ngắn';nt.maxLength=600;
       const lk=document.createElement('input');lk.type='url';lk.id='l'+it[0];lk.placeholder='Link Google Drive minh chứng';lk.maxLength=500;
-      ev.append(nt,lk);d.append(left,n,ev);c.appendChild(d);
+      ev.append(nt,lk);d.append(left,sc,ev);c.appendChild(d);
       [n,nt,lk].forEach(e=>e.addEventListener('input',refresh));
     });
     box.appendChild(c);
@@ -123,7 +195,7 @@ function refresh(){
   });
   const r=calc(collect(),off);
   $('total').textContent=r.total;$('rank').textContent=rank(r.total);
-  r.groups.forEach((v,i)=>$('gs'+i).textContent=v+'/'+RUBRIC[i].max);
+  r.groups.forEach((v,i)=>{$('gs'+i).textContent=v+'/'+RUBRIC[i].max;$('gb'+i).style.width=(100*v/RUBRIC[i].max)+'%';});
 }
 function fill(saved){
   $('officer').checked=!!(saved&&saved.officer);
@@ -152,8 +224,10 @@ $('go').onclick=async()=>{
     if(!r.ok){msg($('lmsg'),'err',r.error);return;}
     me=r;build();
     $('sname').textContent=r.name;$('scls').textContent=r.cls;$('sid').textContent=r.mssv;
+    $('av').textContent=(r.name.trim().split(' ').pop()||'?').charAt(0);
     $('dl').textContent=(r.deadline?'Hạn nộp: hết ngày '+r.deadline.split('-').reverse().join('/')+'. ':'')+
       (r.time?'Đã nộp lúc '+r.time+'. Có thể sửa và nộp lại trước hạn.':'Chưa nộp.')+(r.locked?' ĐÃ HẾT HẠN, không thể sửa.':'');
+    $('dl').className='stat'+(r.locked?' lock':r.time?' done':'');
     fill(r.saved);
     $('save').disabled=!!r.locked;
     $('login').classList.add('hide');$('form').classList.remove('hide');$('bar').classList.remove('hide');
@@ -169,7 +243,7 @@ $('save').onclick=async()=>{
   try{
     const r=await call({action:'save',mssv:me.mssv,officer:$('officer').checked,answers:collect()});
     if(!r.ok){msg($('smsg'),'err',r.error);}
-    else{msg($('smsg'),'ok','Đã nộp lúc '+r.time+' (tổng '+r.total+').');$('dl').textContent='Đã nộp lúc '+r.time+'. Có thể sửa và nộp lại trước hạn.';}
+    else{msg($('smsg'),'ok','Đã nộp lúc '+r.time+' (tổng '+r.total+').');$('dl').textContent='Đã nộp lúc '+r.time+'. Có thể sửa và nộp lại trước hạn.';$('dl').className='stat done';}
   }catch(e){msg($('smsg'),'err','Chưa lưu được: '+e.message);}
   finally{$('save').disabled=!!(me&&me.locked);}
 };
